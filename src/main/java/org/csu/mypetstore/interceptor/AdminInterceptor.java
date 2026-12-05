@@ -2,6 +2,7 @@ package org.csu.mypetstore.interceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.csu.mypetstore.service.AdminAuthService;
 import org.csu.mypetstore.session.LoginSession;
 import org.csu.mypetstore.session.LoginUser;
 import org.jspecify.annotations.NonNull;
@@ -19,12 +20,23 @@ import java.nio.charset.StandardCharsets;
 @Component
 public class AdminInterceptor implements HandlerInterceptor {
 
+private final AdminAuthService adminAuthService;
+
+public AdminInterceptor(AdminAuthService adminAuthService) {
+    this.adminAuthService = adminAuthService;
+}
+
 @Override
 public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
                          @NonNull Object handler) throws IOException {
     LoginUser user = LoginSession.get(request.getSession(false));
-    if (user != null && user.isAdmin())
+    if (user != null && user.isAdmin() && adminAuthService.isActiveAdmin(user.id()))
         return true;
+
+    // 管理员被停用或降权：本地会话立即作废
+    jakarta.servlet.http.HttpSession session = request.getSession(false);
+    if (session != null)
+        session.removeAttribute(LoginSession.KEY);
     
     String target = request.getRequestURI();
     if ("GET".equalsIgnoreCase(request.getMethod()))

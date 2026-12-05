@@ -27,6 +27,17 @@ public AdminAuthService(UserMapper userMapper, PasswordEncoder passwordEncoder) 
 }
 
 /**
+ * 会话里的管理员是否仍然有效：状态与角色都回库里核对。
+ * 管理员被停用或降权后，旧会话里的身份立刻失效（PRD 2.3）。
+ */
+public boolean isActiveAdmin(Long userId) {
+    User user = userId == null ? null : userMapper.selectById(userId);
+    return user != null
+            && "ENABLED".equals(user.getStatus())
+            && LoginUser.ROLE_ADMIN.equals(user.getRole());
+}
+
+/**
  * 成功返回 LoginUser，失败返回 null。
  */
 public LoginUser authenticate(String username, String rawPassword) {
