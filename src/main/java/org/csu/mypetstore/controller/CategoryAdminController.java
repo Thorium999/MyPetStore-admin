@@ -45,13 +45,15 @@ public String create(@RequestParam(required = false) String code,
                      @RequestParam(required = false) String name,
                      @RequestParam(required = false) Long parentId,
                      @RequestParam(required = false) Integer sortOrder,
+                     @RequestParam(required = false) String kind,
                      RedirectAttributes redirect) {
-    String error = categoryAdminService.create(code, name, parentId, sortOrder);
+    String error = categoryAdminService.create(code, name, parentId, sortOrder, kind);
     if (error != null) {
         redirect.addFlashAttribute("error", error);
         redirect.addFlashAttribute("code", code);
         redirect.addFlashAttribute("name", name);
         redirect.addFlashAttribute("sortOrder", sortOrder);
+        redirect.addFlashAttribute("kind", kind);
         return parentId == null ? "redirect:/categories/new" : "redirect:/categories/new?parentId=" + parentId;
     }
     redirect.addFlashAttribute("notice", "分类已新增");

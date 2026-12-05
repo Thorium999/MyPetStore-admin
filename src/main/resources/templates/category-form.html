@@ -33,11 +33,23 @@
                 </select>
             </label>
 
+            <label class="field" th:if="${parentId != null}">
+                <span>分类类型</span>
+                <select name="kind" required>
+                    <option value="">请选择</option>
+                    <option value="PETS" th:selected="${kind == 'PETS'}">宠物</option>
+                    <option value="SUPPLIES" th:selected="${kind == 'SUPPLIES'}">用品</option>
+                </select>
+                <small class="hint">决定用户端「宠物 / 用品」筛选；编码会自动补 _PETS / _SUPPLIES 后缀</small>
+            </label>
+
             <label class="field">
                 <span>编码</span>
                 <input type="text" name="code" required maxlength="32"
-                       th:value="${code}" placeholder="如 DOG / DOG-FOOD"/>
-                <small class="hint">全局唯一，创建后不可修改</small>
+                       th:value="${code}" placeholder="如 DOGS / DOGS-FOOD"/>
+                <small class="hint">
+                    全局唯一，创建后不可修改；二级分类若不带 _PETS / _SUPPLIES 后缀，会按所选类型自动补上
+                </small>
             </label>
 
             <label class="field">
