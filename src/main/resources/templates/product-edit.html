@@ -51,7 +51,8 @@
                     <optgroup th:each="top : ${tops}" th:label="${top.name}">
                         <option th:each="child : ${seconds}" th:if="${child.parentId == top.id}"
                                 th:value="${child.id}" th:text="${child.name}"
-                                th:selected="${child.id == product.categoryId}">犬粮</option>
+                                th:selected="${child.id == product.categoryId}">犬粮
+                        </option>
                     </optgroup>
                 </select>
             </label>

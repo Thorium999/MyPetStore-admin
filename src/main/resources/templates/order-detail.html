@@ -17,7 +17,7 @@
             <h1>
                 <span th:text="${order.orderNo}">ORD</span>
                 <span class="pill" th:classappend="'pill--' + ${#strings.toLowerCase(order.status)}"
-                      th:text="${ {'PENDING_PAYMENT':'待付款','PAID':'待发货','SHIPPED':'已发货','COMPLETED':'已完成','CANCELLED':'已取消'}[order.status] }">待付款</span>
+                      th:text="${statusLabels[order.status]}">待付款</span>
             </h1>
             <a class="linkish" th:href="@{/orders}">返回订单列表</a>
         </div>
@@ -28,7 +28,8 @@
         <section class="order-block">
             <h2 class="checkout__title">订单信息</h2>
             <p class="order-block__line"><span class="order-block__label">买家</span>
-                <span th:text="${buyer != null} ? ${buyer.username} + '（' + ${buyer.displayName} + '）' : '—'">alice</span></p>
+                <span th:text="${buyer != null} ? ${buyer.username} + '（' + ${buyer.displayName} + '）' : '—'">alice</span>
+            </p>
             <p class="order-block__line"><span class="order-block__label">收货人</span>
                 <span th:text="${order.receiverName}">林同学</span></p>
             <p class="order-block__line"><span class="order-block__label">电话</span>
@@ -52,7 +53,13 @@
             <h2 class="checkout__title">商品明细（下单快照）</h2>
             <table class="table">
                 <thead>
-                <tr><th>商品</th><th>SKU</th><th>单价</th><th>数量</th><th>小计</th></tr>
+                <tr>
+                    <th>商品</th>
+                    <th>SKU</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                </tr>
                 </thead>
                 <tbody>
                 <tr th:each="item : ${items}">

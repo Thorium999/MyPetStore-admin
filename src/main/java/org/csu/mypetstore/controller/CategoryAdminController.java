@@ -79,6 +79,7 @@ public String update(@PathVariable Long id,
     String error = categoryAdminService.update(id, name, sortOrder);
     if (error != null) {
         redirect.addFlashAttribute("error", error);
+        // 动态拼出来的 redirect 视图名，IDE 解析不了是正常的（运行期按字符串处理）
         return "redirect:/categories/" + id + "/edit";
     }
     redirect.addFlashAttribute("notice", "分类已保存");

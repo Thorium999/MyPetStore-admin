@@ -11,7 +11,7 @@
         </a>
 
         <form class="app-nav__search" method="get" th:action="@{/products}">
-            <input type="search" name="keyword" placeholder="搜商品名称"
+            <input type="search" name="keyword" placeholder="搜商品名称" aria-label="搜索商品名称"
                    maxlength="120" th:value="${param.keyword}"/>
             <button type="submit" class="sr-only">搜索</button>
         </form>

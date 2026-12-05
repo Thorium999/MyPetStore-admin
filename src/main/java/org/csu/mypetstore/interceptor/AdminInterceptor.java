@@ -25,7 +25,7 @@ public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServl
     LoginUser user = LoginSession.get(request.getSession(false));
     if (user != null && user.isAdmin())
         return true;
-
+    
     String target = request.getRequestURI();
     if ("GET".equalsIgnoreCase(request.getMethod()))
         response.sendRedirect("/signon?returnUrl=" + URLEncoder.encode(target, StandardCharsets.UTF_8));

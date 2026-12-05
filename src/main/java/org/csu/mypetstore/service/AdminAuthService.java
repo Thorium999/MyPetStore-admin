@@ -26,16 +26,18 @@ public AdminAuthService(UserMapper userMapper, PasswordEncoder passwordEncoder) 
     this.passwordEncoder = passwordEncoder;
 }
 
-/** 成功返回 LoginUser，失败返回 null。 */
+/**
+ * 成功返回 LoginUser，失败返回 null。
+ */
 public LoginUser authenticate(String username, String rawPassword) {
     if (username == null || username.isBlank() || rawPassword == null || rawPassword.isEmpty())
         return null;
-
+    
     Optional<User> found = Optional.ofNullable(userMapper.selectOne(
             Wrappers.<User>lambdaQuery().eq(User::getUsername, username.trim())));
     if (found.isEmpty())
         return null;
-
+    
     User user = found.get();
     if (!passwordEncoder.matches(rawPassword, user.getPasswordHash()))
         return null;
@@ -43,7 +45,7 @@ public LoginUser authenticate(String username, String rawPassword) {
         return null;
     if (!LoginUser.ROLE_ADMIN.equals(user.getRole()))
         return null;
-
+    
     return LoginUser.from(user);
 }
 

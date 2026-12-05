@@ -27,6 +27,14 @@ public static final String STATUS_COMPLETED = "COMPLETED";
 public static final String STATUS_CANCELLED = "CANCELLED";
 public static final String STATUS_PENDING_PAYMENT = "PENDING_PAYMENT";
 
+/** 状态中文名：模板和文案共用，避免页面上写死映射表 */
+public static final java.util.Map<String, String> STATUS_LABELS = java.util.Map.of(
+        STATUS_PENDING_PAYMENT, "待付款",
+        STATUS_PAID, "待发货",
+        STATUS_SHIPPED, "已发货",
+        STATUS_COMPLETED, "已完成",
+        STATUS_CANCELLED, "已取消");
+
 private final SalesOrderMapper orderMapper;
 private final SalesOrderItemMapper orderItemMapper;
 private final UserMapper userMapper;
@@ -69,7 +77,7 @@ public String ship(Long orderId) {
     SalesOrder order = orderMapper.selectById(orderId);
     if (order == null)
         return "订单不存在";
-
+    
     int affected = orderMapper.update(null, Wrappers.<SalesOrder>lambdaUpdate()
                                                     .set(SalesOrder::getStatus, STATUS_SHIPPED)
                                                     .set(SalesOrder::getShippedAt, LocalDateTime.now())

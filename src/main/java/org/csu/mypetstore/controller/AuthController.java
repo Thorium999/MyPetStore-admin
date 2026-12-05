@@ -35,6 +35,7 @@ public String signonPage(@RequestParam(required = false) String returnUrl,
                          Model model) {
     model.addAttribute("returnUrl", safeReturnUrl(returnUrl));
     model.addAttribute("error", error != null);
+    model.addAttribute("errorMessage", AdminAuthService.ERROR_MESSAGE);
     return "login";
 }
 
@@ -47,11 +48,12 @@ public String signon(@RequestParam(required = false) String username,
     LoginUser user = adminAuthService.authenticate(username, password);
     if (user == null) {
         model.addAttribute("error", true);
+        model.addAttribute("errorMessage", AdminAuthService.ERROR_MESSAGE);
         model.addAttribute("returnUrl", safeReturnUrl(returnUrl));
         model.addAttribute("username", username);
         return "login";
     }
-
+    
     // 换一个新会话（防会话固定）：旧会话作废，身份写进新会话
     HttpSession old = request.getSession(false);
     if (old != null)
@@ -66,7 +68,9 @@ public String signout(HttpSession session) {
     return "redirect:/signon";
 }
 
-/** 只允许站内相对路径，防止登录后被跳到外部地址。 */
+/**
+ * 只允许站内相对路径，防止登录后被跳到外部地址。
+ */
 private String safeReturnUrl(String raw) {
     if (raw == null || raw.isBlank())
         return "/main";

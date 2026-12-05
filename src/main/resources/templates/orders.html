@@ -23,7 +23,7 @@
 
         <div class="admin-toolbar">
             <form method="get" th:action="@{/orders}">
-                <select name="status">
+                <select name="status" aria-label="订单状态">
                     <option value="ALL" th:selected="${status == 'ALL'}">全部状态</option>
                     <option value="PENDING_PAYMENT" th:selected="${status == 'PENDING_PAYMENT'}">待付款</option>
                     <option value="PAID" th:selected="${status == 'PAID'}">待发货</option>
@@ -31,7 +31,7 @@
                     <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">已完成</option>
                     <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">已取消</option>
                 </select>
-                <input type="search" name="orderNo" maxlength="40" placeholder="完整订单号"
+                <input type="search" name="orderNo" maxlength="40" placeholder="完整订单号" aria-label="完整订单号"
                        th:value="${orderNo}"/>
                 <input type="hidden" name="pageSize" th:value="${pageSize}"/>
                 <button class="btn btn--ghost" type="submit">查询</button>
@@ -59,13 +59,14 @@
             <tr th:each="o : ${page.records}">
                 <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNo}">ORD</a></td>
                 <td class="muted"
-                    th:text="${#temporals.format(o.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-24 18:00</td>
+                    th:text="${#temporals.format(o.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-24 18:00
+                </td>
                 <td class="num"><small>¥</small><span
                         th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)}">0.00</span></td>
                 <td>
                     <span class="pill"
                           th:classappend="'pill--' + ${#strings.toLowerCase(o.status)}"
-                          th:text="${ {'PENDING_PAYMENT':'待付款','PAID':'待发货','SHIPPED':'已发货','COMPLETED':'已完成','CANCELLED':'已取消'}[o.status] }">待付款</span>
+                          th:text="${statusLabels[o.status]}">待付款</span>
                 </td>
                 <td th:text="${o.receiverName}">林同学</td>
                 <td><a class="linkish" th:href="@{/orders/{id}(id=${o.id})}">详情</a></td>

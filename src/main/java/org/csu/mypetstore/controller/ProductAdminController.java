@@ -42,15 +42,15 @@ public String list(@RequestParam(required = false) Long categoryId,
                    @RequestParam(required = false) Long pageSize,
                    Model model) {
     String appliedStatus = ParamCheck.whitelist(status, STATUS_ALL, STATUSES,
-            "商品状态只能是 ALL、DRAFT 或 ON_SALE");
+                                                "商品状态只能是 ALL、DRAFT 或 ON_SALE");
     String appliedKeyword = ParamCheck.keyword(keyword);
     long currentPage = ParamCheck.page(page);
     long currentSize = ParamCheck.pageSize(pageSize, ProductAdminService.DEFAULT_PAGE_SIZE);
-
+    
     Page<Product> result = productAdminService.search(categoryId,
-            appliedKeyword, STATUS_ALL.equals(appliedStatus) ? null : appliedStatus,
-            currentPage, currentSize);
-
+                                                      appliedKeyword, STATUS_ALL.equals(appliedStatus) ? null : appliedStatus,
+                                                      currentPage, currentSize);
+    
     model.addAttribute("page", result);
     model.addAttribute("categoryId", categoryId);
     model.addAttribute("keyword", appliedKeyword);
@@ -58,7 +58,7 @@ public String list(@RequestParam(required = false) Long categoryId,
     model.addAttribute("pageSize", result.getSize());
     model.addAttribute("tops", categoryAdminService.listTops());
     model.addAttribute("seconds", categoryAdminService.listAll().stream()
-                                                         .filter(c -> c.getParentId() != null).toList());
+                                                      .filter(c -> c.getParentId() != null).toList());
     model.addAttribute("beyondLastPage", result.getPages() > 0 && currentPage > result.getPages());
     return "products";
 }
@@ -67,7 +67,7 @@ public String list(@RequestParam(required = false) Long categoryId,
 public String createForm(Model model) {
     model.addAttribute("tops", categoryAdminService.listTops());
     model.addAttribute("seconds", categoryAdminService.listAll().stream()
-                                                         .filter(c -> c.getParentId() != null).toList());
+                                                      .filter(c -> c.getParentId() != null).toList());
     return "product-form";
 }
 
@@ -83,7 +83,7 @@ public String create(@RequestParam(required = false) String sku,
                      @RequestParam(required = false) Integer sortOrder,
                      RedirectAttributes redirect) {
     String error = productAdminService.create(sku, name, categoryId, price, stock,
-            summary, description, coverImage, sortOrder);
+                                              summary, description, coverImage, sortOrder);
     if (error != null) {
         redirect.addFlashAttribute("error", error);
         redirect.addFlashAttribute("sku", sku);
@@ -111,7 +111,7 @@ public String editForm(@PathVariable Long id, Model model, RedirectAttributes re
     model.addAttribute("product", product);
     model.addAttribute("tops", categoryAdminService.listTops());
     model.addAttribute("seconds", categoryAdminService.listAll().stream()
-                                                         .filter(c -> c.getParentId() != null).toList());
+                                                      .filter(c -> c.getParentId() != null).toList());
     return "product-edit";
 }
 
@@ -127,9 +127,10 @@ public String update(@PathVariable Long id,
                      @RequestParam(required = false) Long version,
                      RedirectAttributes redirect) {
     String error = productAdminService.update(id, name, categoryId, price,
-            summary, description, coverImage, sortOrder, version);
+                                              summary, description, coverImage, sortOrder, version);
     if (error != null) {
         redirect.addFlashAttribute("error", error);
+        // 动态拼接的 redirect 视图名，IDE 无法静态解析（运行期没问题）
         return "redirect:/products/" + id + "/edit";
     }
     redirect.addFlashAttribute("notice", "商品已保存");
@@ -142,7 +143,7 @@ public String toggleStatus(@PathVariable Long id,
                            RedirectAttributes redirect) {
     String error = productAdminService.toggleStatus(id, version);
     redirect.addFlashAttribute(error == null ? "notice" : "error",
-            error == null ? "商品状态已切换" : error);
+                               error == null ? "商品状态已切换" : error);
     return "redirect:/products";
 }
 
@@ -152,7 +153,7 @@ public String restock(@PathVariable Long id,
                       RedirectAttributes redirect) {
     String error = productAdminService.restock(id, quantity);
     redirect.addFlashAttribute(error == null ? "notice" : "error",
-            error == null ? "补货成功" : error);
+                               error == null ? "补货成功" : error);
     return "redirect:/products/" + id + "/edit";
 }
 

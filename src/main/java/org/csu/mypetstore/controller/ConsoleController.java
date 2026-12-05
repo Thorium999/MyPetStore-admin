@@ -25,8 +25,8 @@ public ConsoleController(CategoryAdminService categoryAdminService,
 public String console(Model model) {
     model.addAttribute("topCategories", categoryAdminService.listTops().size());
     model.addAttribute("secondCategories", categoryAdminService.listAll().stream()
-                                                              .filter(c -> c.getParentId() != null)
-                                                              .count());
+                                                               .filter(c -> c.getParentId() != null)
+                                                               .count());
     model.addAttribute("onSale", productAdminService.countByStatus(ProductAdminService.STATUS_ON_SALE));
     model.addAttribute("draft", productAdminService.countByStatus(ProductAdminService.STATUS_DRAFT));
     return "main";

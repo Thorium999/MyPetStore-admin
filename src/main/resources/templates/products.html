@@ -23,22 +23,24 @@
 
         <div class="admin-toolbar">
             <form method="get" th:action="@{/products}">
-                <select name="categoryId">
+                <select name="categoryId" aria-label="分类">
                     <option value="">全部分类</option>
                     <optgroup th:each="top : ${tops}" th:label="${top.name}">
                         <option th:value="${top.id}" th:text="${top.name} + '（含全部二级）'"
-                                th:selected="${categoryId != null and categoryId == top.id}">犬类</option>
+                                th:selected="${categoryId != null and categoryId == top.id}">犬类
+                        </option>
                         <option th:each="child : ${seconds}" th:if="${child.parentId == top.id}"
                                 th:value="${child.id}" th:text="'　' + ${child.name}"
-                                th:selected="${categoryId != null and categoryId == child.id}">犬粮</option>
+                                th:selected="${categoryId != null and categoryId == child.id}">犬粮
+                        </option>
                     </optgroup>
                 </select>
-                <select name="status">
+                <select name="status" aria-label="商品状态">
                     <option value="ALL" th:selected="${status == 'ALL'}">全部状态</option>
                     <option value="ON_SALE" th:selected="${status == 'ON_SALE'}">在售</option>
                     <option value="DRAFT" th:selected="${status == 'DRAFT'}">下架</option>
                 </select>
-                <input type="search" name="keyword" maxlength="120" placeholder="商品名称"
+                <input type="search" name="keyword" maxlength="120" placeholder="商品名称" aria-label="商品名称"
                        th:value="${keyword}"/>
                 <input type="hidden" name="pageSize" th:value="${pageSize}"/>
                 <button class="btn btn--ghost" type="submit">查询</button>
@@ -85,7 +87,8 @@
                         <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
                         <input type="hidden" name="version" th:value="${p.version}"/>
                         <button class="linkish" type="submit"
-                                th:text="${p.status == 'ON_SALE'} ? '下架' : '上架'">上架</button>
+                                th:text="${p.status == 'ON_SALE'} ? '下架' : '上架'">上架
+                        </button>
                     </form>
                 </td>
             </tr>

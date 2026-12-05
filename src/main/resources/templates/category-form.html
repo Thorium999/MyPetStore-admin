@@ -29,7 +29,8 @@
                     <option value="" th:selected="${parentId == null}">（无，作为一级分类）</option>
                     <option th:each="top : ${tops}" th:value="${top.id}"
                             th:text="${top.name}"
-                            th:selected="${parentId != null and parentId == top.id}">犬类</option>
+                            th:selected="${parentId != null and parentId == top.id}">犬类
+                    </option>
                 </select>
             </label>
 

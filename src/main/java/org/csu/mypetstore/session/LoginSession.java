@@ -22,12 +22,4 @@ public static LoginUser get(HttpSession session) {
     return session == null ? null : (LoginUser) session.getAttribute(KEY);
 }
 
-public static boolean isLoggedIn(HttpSession session) {
-    return get(session) != null;
-}
-
-public static void clear(HttpSession session) {
-    session.removeAttribute(KEY);
-}
-
 }
