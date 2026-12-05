@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!-- 管理端公共片段：页头（导航 + 管理员 + 退出）、页脚 -->
+<body>
+
+<header class="app-nav" th:fragment="siteHeader">
+    <div class="app-nav__inner">
+        <a class="brand" th:href="@{/main}">
+            <img th:src="@{/images/logo.png}" alt=""/>
+            <span>MyPetStore 后台</span>
+        </a>
+
+        <form class="app-nav__search" method="get" th:action="@{/products}">
+            <input type="search" name="keyword" placeholder="搜商品名称"
+                   maxlength="120" th:value="${param.keyword}"/>
+            <button type="submit" class="sr-only">搜索</button>
+        </form>
+
+        <nav class="app-nav__links">
+            <a th:href="@{/main}">控制台</a>
+            <a th:href="@{/categories}">分类</a>
+            <a th:href="@{/products}">商品</a>
+            <a th:href="@{/orders}">订单</a>
+        </nav>
+
+        <div class="app-nav__user" th:if="${session.loginUser != null}">
+            <span th:text="${session.loginUser.displayName}">管理员</span>
+            <form class="app-nav__logout" method="post" th:action="@{/signout}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                <button type="submit" class="linkish">退出</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<footer class="site-foot" th:fragment="siteFooter">
+    <div class="wrap site-foot__inner">
+        <span>MyPetStore 管理端 · 教学演示，不涉及真实交易</span>
+        <span class="site-foot__links">
+            <a th:href="@{/products}">商品</a>
+            <a th:href="@{/orders}">订单</a>
+        </span>
+    </div>
+</footer>
+
+</body>
+</html>

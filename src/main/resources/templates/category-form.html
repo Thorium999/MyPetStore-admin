@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>新增分类 | MyPetStore 后台</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+
+        <div class="content__head">
+            <h1 th:text="${parentId == null} ? '新增一级分类' : '新增二级分类'">新增分类</h1>
+            <a class="linkish" th:href="@{/categories}">返回分类列表</a>
+        </div>
+
+        <p class="alert" th:if="${error}" th:text="${error}">保存失败</p>
+
+        <form class="form-grid" method="post" th:action="@{/categories}">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+
+            <label class="field">
+                <span>上级分类</span>
+                <select name="parentId">
+                    <option value="" th:selected="${parentId == null}">（无，作为一级分类）</option>
+                    <option th:each="top : ${tops}" th:value="${top.id}"
+                            th:text="${top.name}"
+                            th:selected="${parentId != null and parentId == top.id}">犬类</option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span>编码</span>
+                <input type="text" name="code" required maxlength="32"
+                       th:value="${code}" placeholder="如 DOG / DOG-FOOD"/>
+                <small class="hint">全局唯一，创建后不可修改</small>
+            </label>
+
+            <label class="field">
+                <span>名称</span>
+                <input type="text" name="name" required maxlength="50" th:value="${name}"/>
+            </label>
+
+            <label class="field">
+                <span>排序</span>
+                <input type="number" name="sortOrder" min="0" step="1"
+                       th:value="${sortOrder} != null ? ${sortOrder} : 0"/>
+            </label>
+
+            <button class="btn" type="submit">保存</button>
+        </form>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>

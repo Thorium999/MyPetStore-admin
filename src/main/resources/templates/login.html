@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>管理员登录 | MyPetStore</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+        <div class="auth">
+            <h1>后台登录</h1>
+            <p class="auth__lead">仅管理员账号可用；普通用户请使用商城前台登录。</p>
+
+            <p class="alert" th:if="${error}">账号或密码错误，或账号没有管理权限</p>
+
+            <form class="auth__form" method="post" th:action="@{/signon}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                <input type="hidden" name="returnUrl" th:value="${returnUrl}"/>
+
+                <label class="field">
+                    <span>用户名</span>
+                    <input type="text" name="username" required maxlength="50"
+                           th:value="${username}" autocomplete="username"/>
+                </label>
+
+                <label class="field">
+                    <span>密码</span>
+                    <input type="password" name="password" required autocomplete="current-password"/>
+                </label>
+
+                <button class="btn" type="submit">登录</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>

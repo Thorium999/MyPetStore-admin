@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>新增商品 | MyPetStore 后台</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+
+        <div class="content__head">
+            <h1>新增商品</h1>
+            <a class="linkish" th:href="@{/products}">返回商品列表</a>
+        </div>
+
+        <p class="alert" th:if="${error}" th:text="${error}">保存失败</p>
+
+        <form class="form-grid" method="post" th:action="@{/products}">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+
+            <div class="row-2">
+                <label class="field">
+                    <span>SKU</span>
+                    <input type="text" name="sku" required maxlength="40"
+                           th:value="${sku}" placeholder="如 DOG-FOOD-01"/>
+                </label>
+                <label class="field">
+                    <span>商品名</span>
+                    <input type="text" name="name" required maxlength="120" th:value="${name}"/>
+                </label>
+            </div>
+
+            <label class="field">
+                <span>所属二级分类</span>
+                <select name="categoryId" required>
+                    <option value="">请选择</option>
+                    <optgroup th:each="top : ${tops}" th:label="${top.name}">
+                        <option th:each="child : ${seconds}" th:if="${child.parentId == top.id}"
+                                th:value="${child.id}" th:text="${child.name}"
+                                th:selected="${categoryId != null and categoryId == child.id}">犬粮</option>
+                    </optgroup>
+                </select>
+            </label>
+
+            <div class="row-2">
+                <label class="field">
+                    <span>价格（元）</span>
+                    <input type="number" name="price" required min="0.01" step="0.01"
+                           th:value="${price}"/>
+                </label>
+                <label class="field">
+                    <span>初始库存</span>
+                    <input type="number" name="stock" required min="0" step="1"
+                           th:value="${stock} != null ? ${stock} : 0"/>
+                </label>
+            </div>
+
+            <label class="field">
+                <span>封面路径</span>
+                <input type="text" name="coverImage" required maxlength="255"
+                       th:value="${coverImage}" placeholder="images/products/SKU/1.jpg"/>
+            </label>
+
+            <label class="field">
+                <span>简介</span>
+                <input type="text" name="summary" maxlength="500" th:value="${summary}"/>
+            </label>
+
+            <label class="field">
+                <span>详情（纯文本）</span>
+                <textarea name="description" rows="6" th:text="${description}"></textarea>
+            </label>
+
+            <label class="field">
+                <span>排序</span>
+                <input type="number" name="sortOrder" min="0" step="1"
+                       th:value="${sortOrder} != null ? ${sortOrder} : 0"/>
+            </label>
+
+            <button class="btn" type="submit">保存（默认下架）</button>
+        </form>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>

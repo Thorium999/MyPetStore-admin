@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>订单管理 | MyPetStore 后台</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+
+        <div class="content__head">
+            <h1>全站订单</h1>
+            <span class="hint" th:text="'共 ' + ${page.total} + ' 单'">共 0 单</span>
+        </div>
+
+        <p class="notice" th:if="${notice}" th:text="${notice}">已发货</p>
+        <p class="alert" th:if="${error}" th:text="${error}">操作失败</p>
+
+        <div class="admin-toolbar">
+            <form method="get" th:action="@{/orders}">
+                <select name="status">
+                    <option value="ALL" th:selected="${status == 'ALL'}">全部状态</option>
+                    <option value="PENDING_PAYMENT" th:selected="${status == 'PENDING_PAYMENT'}">待付款</option>
+                    <option value="PAID" th:selected="${status == 'PAID'}">待发货</option>
+                    <option value="SHIPPED" th:selected="${status == 'SHIPPED'}">已发货</option>
+                    <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">已完成</option>
+                    <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">已取消</option>
+                </select>
+                <input type="search" name="orderNo" maxlength="40" placeholder="完整订单号"
+                       th:value="${orderNo}"/>
+                <input type="hidden" name="pageSize" th:value="${pageSize}"/>
+                <button class="btn btn--ghost" type="submit">查询</button>
+                <a class="linkish" th:href="@{/orders}">清空</a>
+            </form>
+        </div>
+
+        <p class="empty" th:if="${#lists.isEmpty(page.records)}">
+            <span th:if="${beyondLastPage}">页码超出范围</span>
+            <span th:unless="${beyondLastPage}">没有符合条件的订单</span>
+        </p>
+
+        <table class="table" th:unless="${#lists.isEmpty(page.records)}">
+            <thead>
+            <tr>
+                <th>订单号</th>
+                <th>下单时间</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>收货人</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${page.records}">
+                <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNo}">ORD</a></td>
+                <td class="muted"
+                    th:text="${#temporals.format(o.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-24 18:00</td>
+                <td class="num"><small>¥</small><span
+                        th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)}">0.00</span></td>
+                <td>
+                    <span class="pill"
+                          th:classappend="'pill--' + ${#strings.toLowerCase(o.status)}"
+                          th:text="${ {'PENDING_PAYMENT':'待付款','PAID':'待发货','SHIPPED':'已发货','COMPLETED':'已完成','CANCELLED':'已取消'}[o.status] }">待付款</span>
+                </td>
+                <td th:text="${o.receiverName}">林同学</td>
+                <td><a class="linkish" th:href="@{/orders/{id}(id=${o.id})}">详情</a></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <nav class="pager" th:if="${page.pages > 1}">
+            <a th:each="i : ${#numbers.sequence(1, page.pages)}"
+               th:href="@{/orders(status=${status}, orderNo=${orderNo}, pageSize=${pageSize}, page=${i})}"
+               th:text="${i}"
+               th:classappend="${i == page.current} ? 'is-active'">1</a>
+        </nav>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>

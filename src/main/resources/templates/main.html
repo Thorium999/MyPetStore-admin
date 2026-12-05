@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>控制台 | MyPetStore 后台</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+
+        <div class="content__head">
+            <h1>控制台</h1>
+            <span class="hint" th:text="'当前管理员：' + ${session.loginUser.displayName}">管理员</span>
+        </div>
+
+        <div class="card-grid">
+            <a class="card" th:href="@{/categories}">
+                <div class="card__body">
+                    <span class="card__name">分类管理</span>
+                    <span class="card__count"
+                          th:text="'一级 ' + ${topCategories} + ' 个 · 二级 ' + ${secondCategories} + ' 个'">一级 5 个</span>
+                    <span class="hint">两级结构、编码与父关系不可改，删除受引用约束</span>
+                </div>
+            </a>
+            <a class="card" th:href="@{/products}">
+                <div class="card__body">
+                    <span class="card__name">商品管理</span>
+                    <span class="card__count"
+                          th:text="'在售 ' + ${onSale} + ' 件 · 下架 ' + ${draft} + ' 件'">在售 0 件</span>
+                    <span class="hint">新增默认下架，上架后前台可见；库存只走增量补货</span>
+                </div>
+            </a>
+            <a class="card" th:href="@{/orders}">
+                <div class="card__body">
+                    <span class="card__name">订单管理</span>
+                    <span class="card__count">全站查询与发货</span>
+                    <span class="hint">只有已支付订单能发货，发货时间只记首次</span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>

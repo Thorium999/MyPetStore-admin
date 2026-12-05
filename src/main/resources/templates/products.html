@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>商品管理 | MyPetStore 后台</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: siteHeader}"></div>
+
+<main class="page">
+    <div class="wrap">
+
+        <div class="content__head">
+            <h1>商品管理</h1>
+            <a class="btn" th:href="@{/products/new}">新增商品</a>
+        </div>
+
+        <p class="notice" th:if="${notice}" th:text="${notice}">已保存</p>
+        <p class="alert" th:if="${error}" th:text="${error}">操作失败</p>
+
+        <div class="admin-toolbar">
+            <form method="get" th:action="@{/products}">
+                <select name="categoryId">
+                    <option value="">全部分类</option>
+                    <optgroup th:each="top : ${tops}" th:label="${top.name}">
+                        <option th:value="${top.id}" th:text="${top.name} + '（含全部二级）'"
+                                th:selected="${categoryId != null and categoryId == top.id}">犬类</option>
+                        <option th:each="child : ${seconds}" th:if="${child.parentId == top.id}"
+                                th:value="${child.id}" th:text="'　' + ${child.name}"
+                                th:selected="${categoryId != null and categoryId == child.id}">犬粮</option>
+                    </optgroup>
+                </select>
+                <select name="status">
+                    <option value="ALL" th:selected="${status == 'ALL'}">全部状态</option>
+                    <option value="ON_SALE" th:selected="${status == 'ON_SALE'}">在售</option>
+                    <option value="DRAFT" th:selected="${status == 'DRAFT'}">下架</option>
+                </select>
+                <input type="search" name="keyword" maxlength="120" placeholder="商品名称"
+                       th:value="${keyword}"/>
+                <input type="hidden" name="pageSize" th:value="${pageSize}"/>
+                <button class="btn btn--ghost" type="submit">查询</button>
+                <a class="linkish" th:href="@{/products}">清空</a>
+            </form>
+        </div>
+
+        <p class="empty" th:if="${#lists.isEmpty(page.records)}">
+            <span th:if="${beyondLastPage}">页码超出范围</span>
+            <span th:unless="${beyondLastPage}">没有符合条件的商品</span>
+        </p>
+
+        <table class="table" th:unless="${#lists.isEmpty(page.records)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>SKU</th>
+                <th>名称</th>
+                <th>价格</th>
+                <th>库存</th>
+                <th>状态</th>
+                <th>版本</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${page.records}">
+                <td class="muted" th:text="${p.id}">1</td>
+                <td th:text="${p.sku}">SKU</td>
+                <td th:text="${p.name}">商品名</td>
+                <td class="num"><small>¥</small><span
+                        th:text="${#numbers.formatDecimal(p.price, 1, 2)}">0.00</span></td>
+                <td th:text="${p.stock}">0</td>
+                <td>
+                    <span class="pill"
+                          th:classappend="${p.status == 'ON_SALE'} ? 'pill--paid' : 'pill--cancelled'"
+                          th:text="${p.status == 'ON_SALE'} ? '在售' : '下架'">在售</span>
+                </td>
+                <td class="muted" th:text="${p.version}">0</td>
+                <td class="actions">
+                    <a class="linkish" th:href="@{/products/{id}/edit(id=${p.id})}">编辑 / 补货</a>
+                    <form class="inline-form" method="post"
+                          th:action="@{/products/{id}/status(id=${p.id})}">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}"/>
+                        <input type="hidden" name="version" th:value="${p.version}"/>
+                        <button class="linkish" type="submit"
+                                th:text="${p.status == 'ON_SALE'} ? '下架' : '上架'">上架</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <nav class="pager" th:if="${page.pages > 1}">
+            <a th:each="i : ${#numbers.sequence(1, page.pages)}"
+               th:href="@{/products(categoryId=${categoryId}, keyword=${keyword}, status=${status}, pageSize=${pageSize}, page=${i})}"
+               th:text="${i}"
+               th:classappend="${i == page.current} ? 'is-active'">1</a>
+        </nav>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: siteFooter}"></div>
+
+</body>
+</html>
